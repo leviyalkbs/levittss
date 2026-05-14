@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Levi Topup Store | BloodStrike Gaming Store</title>
+    <meta name="description" content="Levi Topup Store - Premium BloodStrike Gold Packs & Passes. Fast, secure top-ups with instant delivery. Owned by Sasmina Fernando.">
+    <meta name="keywords" content="BloodStrike, topup, gaming store, gold packs, Sri Lanka, Levi Topup">
+    <meta name="author" content="Sasmina Fernando">
+    <meta property="og:title" content="Levi Topup Store">
+    <meta property="og:description" content="Your #1 BloodStrike Topup Destination in Sri Lanka">
+    <meta property="og:type" content="website">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Appwrite SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/appwrite@15.0.0/dist/iife/sdk.min.js"></script>
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="loading-screen">
+        <div class="loading-content">
+            <div class="cyber-spinner"></div>
+            <h2 class="loading-text">LEVI TOPUP STORE</h2>
+            <div class="loading-bar">
+                <div class="loading-progress"></div>
+            </div>
+            <p class="loading-subtext">Initializing Cyberpunk Interface...</p>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Cart Sidebar -->
+    <div id="cart-sidebar" class="cart-sidebar">
+        <div class="cart-header">
+            <h3><i class="fas fa-shopping-cart"></i> YOUR CART</h3>
+            <button id="close-cart" class="neon-btn-small"><i class="fas fa-times"></i></button>
+        </div>
+        <div id="cart-items" class="cart-items"></div>
+        <div class="cart-footer">
+            <div class="cart-total">
+                <span>Total:</span>
+                <span id="cart-total-price" class="neon-text-pink">0 LKR</span>
+            </div>
+            <button id="checkout-btn" class="glow-btn-primary" onclick="app.goToPayment()">
+                <i class="fas fa-bolt"></i> ORDER NOW
+            </button>
+        </div>
+    </div>
+    <div id="cart-overlay" class="cart-overlay"></div>
+
+    <!-- Navigation -->
+    <nav class="main-nav" id="navbar">
+        <div class="nav-container">
+            <a href="#" class="logo">
+                <span class="logo-icon"><i class="fas fa-gamepad"></i></span>
+                <span class="logo-text">LEVI<span class="neon-text-pink">TOPUP</span></span>
+            </a>
+            <ul class="nav-links" id="nav-links">
+                <li><a href="#hero" class="nav-link">Home</a></li>
+                <li><a href="#shop" class="nav-link">Shop</a></li>
+                <li><a href="#dashboard" class="nav-link" id="nav-dashboard" style="display:none">Dashboard</a></li>
+                <li><a href="#contact" class="nav-link">Contact</a></li>
+            </ul>
+            <div class="nav-actions">
+                <button id="cart-toggle" class="cart-btn">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span id="cart-count" class="cart-badge">0</span>
+                </button>
+                <div id="auth-section">
+                    <button id="login-btn" class="neon-btn-outline" onclick="app.openAuthModal()">
+                        <i class="fas fa-user"></i> Login
+                    </button>
+                    <div id="user-menu" class="user-menu" style="display:none">
+                        <img id="user-avatar" src="" alt="Profile" class="user-avatar">
+                        <span id="user-name" class="user-name"></span>
+                        <button onclick="app.logout()" class="neon-btn-small"><i class="fas fa-sign-out-alt"></i></button>
+                    </div>
+                </div>
+                <button class="mobile-toggle" id="mobile-toggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Auth Modal -->
+    <div id="auth-modal" class="modal">
+        <div class="modal-content glass-card">
+            <button class="modal-close" onclick="app.closeAuthModal()"><i class="fas fa-times"></i></button>
+            <div class="auth-tabs">
+                <button class="auth-tab active" data-tab="login">LOGIN</button>
+                <button class="auth-tab" data-tab="register">REGISTER</button>
+            </div>
+
+            <!-- Login Form -->
+            <form id="login-form" class="auth-form">
+                <h3 class="form-title">Welcome Back, Gamer</h3>
+                <div class="input-group">
+                    <i class="fas fa-envelope"></i>
+                    <input type="email" id="login-email" placeholder="Email Address" required>
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="login-password" placeholder="Password" required>
+                </div>
+                <button type="submit" class="glow-btn-primary full-width">
+                    <i class="fas fa-sign-in-alt"></i> LOGIN
+                </button>
+                <div class="divider"><span>OR</span></div>
+                <button type="button" class="google-btn" onclick="app.loginWithGoogle()">
+                    <i class="fab fa-google"></i> Login with Google
+                </button>
+                <button type="button" class="phone-btn" onclick="app.showPhoneLogin()">
+                    <i class="fas fa-mobile-alt"></i> Login with Phone
+                </button>
+            </form>
+
+            <!-- Register Form -->
+            <form id="register-form" class="auth-form" style="display:none">
+                <h3 class="form-title">Join the Elite</h3>
+                <div class="input-group">
+                    <i class="fas fa-user"></i>
+                    <input type="text" id="reg-name" placeholder="Full Name" required>
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-envelope"></i>
+                    <input type="email" id="reg-email" placeholder="Email Address" required>
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-phone"></i>
+                    <input type="tel" id="reg-phone" placeholder="Phone Number (94XXXXXXXXX)" required>
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="reg-password" placeholder="Password (min 8 chars)" required minlength="8">
+                </div>
+                <button type="submit" class="glow-btn-primary full-width">
+                    <i class="fas fa-user-plus"></i> CREATE ACCOUNT
+                </button>
+            </form>
+
+            <!-- Phone Login Form -->
+            <form id="phone-form" class="auth-form" style="display:none">
+                <h3 class="form-title">Phone Login</h3>
+                <div id="phone-step-1">
+                    <div class="input-group">
+                        <i class="fas fa-mobile-alt"></i>
+                        <input type="tel" id="phone-number" placeholder="+947XXXXXXXX" required>
+                    </div>
+                    <button type="button" class="glow-btn-primary full-width" onclick="app.sendPhoneOTP()">
+                        <i class="fas fa-paper-plane"></i> SEND OTP
+                    </button>
+                </div>
+                <div id="phone-step-2" style="display:none">
+                    <div class="input-group">
+                        <i class="fas fa-key"></i>
+                        <input type="text" id="phone-otp" placeholder="Enter OTP" required>
+                    </div>
+                    <button type="button" class="glow-btn-primary full-width" onclick="app.verifyPhoneOTP()">
+                        <i class="fas fa-check"></i> VERIFY & LOGIN
+                    </button>
+                </div>
+                <button type="button" class="back-btn" onclick="app.showLoginForm()">
+                    <i class="fas fa-arrow-left"></i> Back to Login
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section id="hero" class="hero">
+        <div class="hero-bg"></div>
+        <div class="hero-grid"></div>
+        <div class="hero-content">
+            <div class="hero-badge">
+                <i class="fas fa-crown"></i> PREMIUM BLOODSTRIKE STORE
+            </div>
+            <h1 class="hero-title">
+                <span class="glitch" data-text="LEVI">LEVI</span>
+                <span class="neon-text-pink">TOPUP</span>
+                <span class="glitch" data-text="STORE">STORE</span>
+            </h1>
+            <p class="hero-motto">"Your happiness is our priority"</p>
+            <div class="hero-stats">
+                <div class="stat-card glass-card">
+                    <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+                    <div class="stat-number" data-target="700">0</div>
+                    <div class="stat-label">Orders Done</div>
+                </div>
+                <div class="stat-card glass-card">
+                    <div class="stat-icon"><i class="fas fa-heart"></i></div>
+                    <div class="stat-number">100%</div>
+                    <div class="stat-label">Customer Satisfaction</div>
+                </div>
+                <div class="stat-card glass-card">
+                    <div class="stat-icon"><i class="fas fa-bolt"></i></div>
+                    <div class="stat-number">100%</div>
+                    <div class="stat-label">Order Success Rate</div>
+                </div>
+            </div>
+            <div class="hero-cta">
+                <a href="#shop" class="glow-btn-primary pulse">
+                    <i class="fas fa-rocket"></i> SHOP NOW
+                </a>
+                <a href="#contact" class="neon-btn-outline">
+                    <i class="fas fa-headset"></i> SUPPORT
+                </a>
+            </div>
+        </div>
+        <div class="scroll-indicator">
+            <div class="mouse"></div>
+            <span>SCROLL DOWN</span>
+        </div>
+    </section>
+
+    <!-- Shop Section -->
+    <section id="shop" class="shop-section">
+        <div class="section-header">
+            <h2 class="section-title"><span class="neon-text-blue">TOPUP</span> SHOP</h2>
+            <p class="section-subtitle">Select your BloodStrike packages</p>
+        </div>
+
+        <div class="shop-container">
+            <!-- Gold Packs -->
+            <div class="package-category">
+                <h3 class="category-title">
+                    <i class="fas fa-coins"></i> GOLD PACKS
+                    <span class="title-line"></span>
+                </h3>
+                <div class="packages-grid" id="gold-packs"></div>
+            </div>
+
+            <!-- Other Packs -->
+            <div class="package-category">
+                <h3 class="category-title">
+                    <i class="fas fa-ticket-alt"></i> PASSES & EXTRAS
+                    <span class="title-line"></span>
+                </h3>
+                <div class="packages-grid" id="other-packs"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Payment Section -->
+    <section id="payment" class="payment-section" style="display:none">
+        <div class="section-header">
+            <h2 class="section-title"><span class="neon-text-pink">PAYMENT</span> OPTIONS</h2>
+            <p class="section-subtitle">Choose your payment method</p>
+        </div>
+
+        <div class="payment-container">
+            <div class="order-summary glass-card">
+                <h3><i class="fas fa-receipt"></i> Order Summary</h3>
+                <div id="order-summary-items"></div>
+                <div class="summary-total">
+                    <span>Grand Total:</span>
+                    <span id="summary-total" class="neon-text-pink">0 LKR</span>
+                </div>
+            </div>
+
+            <div class="payment-methods">
+                <h3><i class="fas fa-university"></i> Bank Transfer</h3>
+
+                <div class="bank-card glass-card">
+                    <div class="bank-header">
+                        <i class="fas fa-landmark"></i>
+                        <span class="bank-name">BANK OF CEYLON (BOC)</span>
+                    </div>
+                    <div class="bank-details">
+                        <div class="detail-row">
+                            <span class="detail-label">Account Number:</span>
+                            <span class="detail-value" id="boc-acc">76692666</span>
+                            <button class="copy-btn" onclick="app.copyToClipboard('76692666')">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Account Holder:</span>
+                            <span class="detail-value">W K K B S S S FERNANDO</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Branch:</span>
+                            <span class="detail-value">NUWARA ELIYA (SUPER GRADE)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bank-card glass-card">
+                    <div class="bank-header">
+                        <i class="fas fa-landmark"></i>
+                        <span class="bank-name">PEOPLES BANK</span>
+                    </div>
+                    <div class="bank-details">
+                        <div class="detail-row">
+                            <span class="detail-label">Account Number:</span>
+                            <span class="detail-value" id="peoples-acc">134200130058746</span>
+                            <button class="copy-btn" onclick="app.copyToClipboard('134200130058746')">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Account Holder:</span>
+                            <span class="detail-value">W K K B S S S FERNANDO</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Branch:</span>
+                            <span class="detail-value">NUWARA ELIYA</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ezcash-card glass-card">
+                    <div class="ezcash-header">
+                        <i class="fas fa-mobile-alt"></i>
+                        <span>EZ CASH</span>
+                    </div>
+                    <div class="ezcash-number">
+                        <span class="detail-label">Number:</span>
+                        <span class="detail-value" id="ezcash-num">0776600479</span>
+                        <button class="copy-btn" onclick="app.copyToClipboard('0776600479')">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button class="glow-btn-primary full-width" onclick="app.showReceiptForm()">
+                    <i class="fas fa-upload"></i> I HAVE PAID - SUBMIT RECEIPT
+                </button>
+                <button class="neon-btn-outline full-width" onclick="app.backToShop()">
+                    <i class="fas fa-arrow-left"></i> BACK TO SHOP
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Receipt Modal -->
+    <div id="receipt-modal" class="modal">
+        <div class="modal-content glass-card large">
+            <button class="modal-close" onclick="app.closeReceiptModal()"><i class="fas fa-times"></i></button>
+            <h2 class="form-title"><i class="fas fa-file-invoice"></i> PAYMENT RECEIPT</h2>
+            <p class="form-subtitle">Upload your payment proof to complete the order</p>
+
+            <form id="receipt-form" class="receipt-form">
+                <div class="form-grid">
+                    <div class="input-group">
+                        <label><i class="fas fa-calendar"></i> Date</label>
+                        <input type="date" id="receipt-date" required>
+                    </div>
+                    <div class="input-group">
+                        <label><i class="fas fa-clock"></i> Time</label>
+                        <input type="time" id="receipt-time" required>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label><i class="fas fa-building"></i> Branch Name (Bank) / Shop Name (Ez Cash)</label>
+                    <input type="text" id="receipt-branch" placeholder="e.g., Nuwara Eliya Branch or Dialog Shop" required>
+                </div>
+
+                <div class="input-group">
+                    <label><i class="fas fa-hashtag"></i> Reference / Bill Number</label>
+                    <input type="text" id="receipt-ref" placeholder="Transaction reference number" required>
+                </div>
+
+                <div class="input-group file-group">
+                    <label><i class="fas fa-image"></i> Receipt Screenshot</label>
+                    <div class="file-dropzone" id="dropzone">
+                        <input type="file" id="receipt-file" accept="image/*" required hidden>
+                        <div class="dropzone-content">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <p>Drag & drop receipt here or click to browse</p>
+                            <span class="file-name" id="file-name"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="glow-btn-primary full-width">
+                    <i class="fas fa-paper-plane"></i> SUBMIT ORDER
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Dashboard Section -->
+    <section id="dashboard" class="dashboard-section" style="display:none">
+        <div class="section-header">
+            <h2 class="section-title"><span class="neon-text-blue">PLAYER</span> DASHBOARD</h2>
+            <p class="section-subtitle">Manage your profile and orders</p>
+        </div>
+
+        <div class="dashboard-container">
+            <!-- Profile Card -->
+            <div class="profile-card glass-card">
+                <div class="profile-header">
+                    <div class="profile-avatar">
+                        <img id="dash-avatar" src="assets/default-avatar.png" alt="Profile">
+                        <button class="avatar-edit" onclick="document.getElementById('avatar-upload').click()">
+                            <i class="fas fa-camera"></i>
+                        </button>
+                        <input type="file" id="avatar-upload" accept="image/*" hidden onchange="app.updateAvatar(this)">
+                    </div>
+                    <div class="profile-info">
+                        <h3 id="dash-name">Gamer</h3>
+                        <p id="dash-email"><i class="fas fa-envelope"></i> email@example.com</p>
+                        <p id="dash-phone"><i class="fas fa-phone"></i> +94...</p>
+                    </div>
+                </div>
+                <div class="player-id-section">
+                    <label><i class="fas fa-id-badge"></i> BloodStrike Player ID</label>
+                    <div class="player-id-input">
+                        <input type="text" id="player-id" placeholder="Enter your Player ID">
+                        <button class="neon-btn-small" onclick="app.savePlayerId()">
+                            <i class="fas fa-save"></i>
+                        </button>
+                    </div>
+                    <p class="saved-id">Saved ID: <span id="saved-player-id" class="neon-text-pink">None</span></p>
+                </div>
+                <div class="spending-card">
+                    <div class="spending-icon"><i class="fas fa-wallet"></i></div>
+                    <div class="spending-info">
+                        <span class="spending-label">Total Spending</span>
+                        <span id="total-spending" class="spending-amount neon-text-pink">0 LKR</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order History -->
+            <div class="orders-section">
+                <h3 class="category-title">
+                    <i class="fas fa-history"></i> ORDER HISTORY
+                    <span class="title-line"></span>
+                </h3>
+                <div class="orders-table-container glass-card">
+                    <table class="orders-table">
+                        <thead>
+                            <tr>
+                                <th>Order #</th>
+                                <th>Player ID</th>
+                                <th>Package</th>
+                                <th>Qty</th>
+                                <th>Total</th>
+                                <th>Payment</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody id="orders-tbody">
+                            <tr class="empty-row">
+                                <td colspan="8"><i class="fas fa-inbox"></i> No orders yet</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Status Legend -->
+            <div class="status-legend">
+                <div class="status-item">
+                    <span class="status-dot submitted"></span>
+                    <span>Submitted</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-dot processing"></span>
+                    <span>Processing</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-dot done"></span>
+                    <span>Done</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="contact-section">
+        <div class="section-header">
+            <h2 class="section-title"><span class="neon-text-pink">CONTACT</span> US</h2>
+            <p class="section-subtitle">We're here to help 24/7</p>
+        </div>
+
+        <div class="contact-container">
+            <div class="contact-card glass-card glow-hover">
+                <a href="https://wa.me/94753461574" target="_blank" class="contact-link">
+                    <div class="contact-icon whatsapp"><i class="fab fa-whatsapp"></i></div>
+                    <h3>WhatsApp</h3>
+                    <p>+94 75 346 1574</p>
+                    <span class="contact-btn">Chat Now <i class="fas fa-external-link-alt"></i></span>
+                </a>
+            </div>
+
+            <div class="contact-card glass-card glow-hover">
+                <a href="mailto:levitopupstorebs@gmail.com" class="contact-link">
+                    <div class="contact-icon email"><i class="fas fa-envelope"></i></div>
+                    <h3>Email</h3>
+                    <p>levitopupstorebs@gmail.com</p>
+                    <span class="contact-btn">Send Email <i class="fas fa-external-link-alt"></i></span>
+                </a>
+            </div>
+
+            <div class="contact-card glass-card glow-hover">
+                <a href="https://www.facebook.com/share/1EYSmfqTVS/" target="_blank" class="contact-link">
+                    <div class="contact-icon facebook"><i class="fab fa-facebook-f"></i></div>
+                    <h3>Facebook</h3>
+                    <p>Levi Topup Store</p>
+                    <span class="contact-btn">Visit Page <i class="fas fa-external-link-alt"></i></span>
+                </a>
+            </div>
+
+            <div class="contact-card glass-card glow-hover">
+                <div class="contact-link" style="cursor: default">
+                    <div class="contact-icon phone"><i class="fas fa-phone-alt"></i></div>
+                    <h3>Phone</h3>
+                    <p>075 346 1574</p>
+                    <p>078 280 7943</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="main-footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <span class="logo-icon"><i class="fas fa-gamepad"></i></span>
+                <span class="logo-text">LEVI<span class="neon-text-pink">TOPUP</span></span>
+                <p>Owned and Operated by Sasmina Fernando</p>
+            </div>
+            <div class="footer-links">
+                <a href="#" onclick="app.showPrivacyPolicy()">Privacy Policy</a>
+                <a href="#" onclick="app.showTerms()">Terms & Conditions</a>
+            </div>
+            <div class="footer-badges">
+                <span class="badge"><i class="fas fa-bolt"></i> Fast Loading</span>
+                <span class="badge"><i class="fas fa-search"></i> SEO Optimized</span>
+                <span class="badge"><i class="fas fa-shield-alt"></i> Secure Appwrite</span>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 Levi Topup Store. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Floating WhatsApp Button -->
+    <a href="https://wa.me/94753461574" target="_blank" class="floating-whatsapp" aria-label="Chat on WhatsApp">
+        <i class="fab fa-whatsapp"></i>
+        <span class="float-tooltip">Need Help?</span>
+    </a>
+
+    <!-- JavaScript -->
+    <script src="js/app.js"></script>
+</body>
+</html>
